@@ -81,14 +81,76 @@ function getSelectedDevice() {
     return api.device.get();
 }
 
+function normalizeName(name) {
+    if (!name) return '';
+    // strip parenthetical suffixes and extra spaces
+    return String(name).replace(/\s*\([^)]*\)\s*$/, '').trim();
+}
+
+function resolveStockDeviceName(name, stockNames) {
+    if (!name) return null;
+    const n = normalizeName(name);
+    if (!n) return null;
+    // 1) exact match
+    if (stockNames.includes(n)) return n;
+    // 2) case-insensitive equality
+    const ci = stockNames.find(s => s.toLowerCase() === n.toLowerCase());
+    if (ci) return ci;
+    // 3) startsWith unique
+    const sw = stockNames.filter(s => s.toLowerCase().startsWith(n.toLowerCase()));
+    if (sw.length === 1) return sw[0];
+    // 4) includes unique
+    const inc = stockNames.filter(s => s.toLowerCase().includes(n.toLowerCase()));
+    if (inc.length === 1) return inc[0];
+    return null;
+}
+
 function selectDevice(devicename) {
-    if (isLocalDevice(devicename)) {
-        setDeviceCode(setconf.get().devices[devicename], devicename);
-    } else {
-        let code = devlist[api.mode.get_lower()][devicename];
-        if (code) {
-            setDeviceCode(code, devicename);
+    try {
+        const requested = normalizeName(devicename);
+        const mode = api.mode.get_lower();
+        const stockMap = devlist[mode] || {};
+        const stockNames = Object.keys(stockMap);
+
+        // 1) pick local device by exact or case-insensitive match
+        const locals = Object.keys(setconf.get().devices);
+        let localExact = locals.find(n => n === requested) || locals.find(n => n.toLowerCase() === requested.toLowerCase());
+        if (localExact) {
+            setDeviceCode(setconf.get().devices[localExact], localExact);
+            return true;
         }
+
+        // 2) try stock direct and fuzzy resolution
+        let resolved = resolveStockDeviceName(requested, stockNames);
+
+        // 3) try alias maps
+        if (!resolved && typeof window !== 'undefined') {
+            const aliasMap = (window.KIRI_DEVICE_ALIASES || {});
+            const fromAlias = aliasMap[devicename] || aliasMap[requested];
+            if (fromAlias) {
+                resolved = resolveStockDeviceName(fromAlias, stockNames);
+            }
+        }
+
+        if (resolved) {
+            setDeviceCode(stockMap[resolved], resolved);
+            return true;
+        }
+
+        // 4) if nothing matched, optionally fall back to a default device
+        if (typeof window !== 'undefined' && window.KIRI_PRESET_DEFAULT_DEVICE) {
+            const def = resolveStockDeviceName(window.KIRI_PRESET_DEFAULT_DEVICE, stockNames);
+            if (def) {
+                setDeviceCode(stockMap[def], def);
+                return true;
+            }
+        }
+
+        console.warn('device.select: no matching device found for', devicename);
+        return false;
+    } catch (e) {
+        console.warn('device.select error', e);
+        return false;
     }
 }
 
