@@ -20,6 +20,7 @@ import { menu as menuCAM } from '../mode/cam/init-menu.js';
 import { menu as menuFDM } from '../mode/fdm/init-menu.js';
 import { menu as menuLaser } from '../mode/laser/init-menu.js';
 import { menu as menuSLA } from '../mode/sla/init-menu.js';
+import { installFDMPresetSelector } from '../mode/fdm/presets.js';
 import './tools.js';
 
 let { CAM, SLA, FDM, LASER, DRAG, WJET, WEDM } = MODES,
@@ -54,6 +55,12 @@ const APP_PATH_BASE = (() => {
     }
     return '/slicer/';
 })();
+
+// Detect simple preset mode from URL parameter
+if (WIN.location.search.indexOf('simplePresets=1') >= 0) {
+    WIN.KIRI_SIMPLE_PRESETS = true;
+    DOC.body.classList.add('simple-presets');
+}
 
 function settings() {
     return api.conf.get();
@@ -1706,6 +1713,11 @@ function init_two() {
 
     // send init-done event
     api.event.emit('init-done', stats);
+
+    // Install FDM preset selector if in simple preset mode
+    if (WIN.KIRI_SIMPLE_PRESETS) {
+        installFDMPresetSelector();
+    }
 
     // show gdpr if it's never been seen and we're not iframed
     const isLocal = LOCAL || WIN.location.host.split(':')[0] === 'localhost';
