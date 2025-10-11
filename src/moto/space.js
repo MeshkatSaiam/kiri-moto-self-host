@@ -1121,6 +1121,26 @@ let Space = {
         setGridColor: (c) => {
             skyGridColor = c;
             if (skyGridMaterial) skyGridMaterial.color = new THREE.Color(c);
+        },
+
+        setBackgroundImage: (url) => {
+            if (!url) {
+                console.log('Clearing background image, setting to black');
+                SCENE.background = new THREE.Color(0x000000);
+                return;
+            }
+            console.log('Loading background image from:', url);
+            const loader = new THREE.TextureLoader();
+            loader.load(url, (texture) => {
+                console.log('Background image loaded successfully:', url);
+                SCENE.background = texture;
+                requestRefresh();
+            }, (progress) => {
+                console.log('Background image loading progress:', progress);
+            }, (err) => {
+                console.warn('Failed to load background image:', url, err);
+                SCENE.background = new THREE.Color(0x000000);
+            });
         }
     },
 
@@ -1370,6 +1390,9 @@ let Space = {
 
         // THREE.ColorManagement.enabled = false;
         // renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+        
+        // Set black background color
+        renderer.setClearColor(0x000000, 1.0);
 
         renderer.localClippingEnabled = true;
         camera = ortho ?
@@ -1501,6 +1524,18 @@ let Space = {
             pla: nav.platform,
             mob: nav.maxTouchPoints > 1 || (/android/i.test(nav.userAgent))
         };
+
+        // Set background image automatically
+        console.log('Setting Three.js background image...');
+        Space.sky.setColor(0x87ceeb)
+        
+        // Also try alternative paths as fallback
+        // setTimeout(() => {
+        //     if (!SCENE.background || SCENE.background.isColor) {
+        //         console.log('Trying alternative background image path...');
+        //         Space.sky.setBackgroundImage('/img/technowren_bg.png');
+        //     }
+        // }, 1000);
 
         initialized = true;
     }
