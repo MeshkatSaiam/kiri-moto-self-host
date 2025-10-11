@@ -432,20 +432,18 @@ function exportGCodeDialog(gcode, sections, info, names) {
 
     function calcWeight() {
         try {
-        let density = $('print-density');
-        info.weight = (
-            (Math.PI * util.sqr(
-                info.settings.device.extruders[0].extFilament / 2
-            )) *
-            info.distance *
-            (parseFloat(density.value) || 1.25) /
-            1000
-        ).round(2);
-        $('print-weight').value = info.weight.toFixed(2);
-        density.onkeyup = (ev) => {
-            if (ev.key === 'Enter') calcWeight();
-        };
-        } catch (e) { }
+            // Use settings when present; fall back to sensible defaults.
+            const filament = info?.settings?.device?.extruders?.[0]?.extFilament || 1.75; // mm
+            const density = 1.25; // g/cm^3 default (no UI field now)
+            info.weight = (
+                (Math.PI * util.sqr(filament / 2)) * // mm^2
+                info.distance *                        // mm
+                density /                               // g/cm^3
+                1000                                    // mm^3->cm^3
+            ).round(2);
+            const out = $('print-weight');
+            if (out) out.value = info.weight.toFixed(2);
+        } catch (e) { /* ignore */ }
     }
 
     function calcTime() {
@@ -459,26 +457,60 @@ function exportGCodeDialog(gcode, sections, info, names) {
         $('output-time').value = [pad(hours),pad(mins),pad(secs)].join(':');
     }
 
-    api.modal.show('xany');
-        let set = api.conf.get();
-        let fdm = MODE === MODES.FDM;
-        let octo = set.controller.exportOcto && MODE !== MODES.CAM;
-        let ghost = set.controller.exportGhost;
-        let local = set.controller.exportLocal;
-        let preview = set.controller.exportPreview;
-        $('code-preview-head').style.display = preview ? '' : 'none';
-        $('code-preview').style.display = preview ? '' : 'none';
-        $('print-download').onclick = download;
-        $('print-filament').style.display = fdm ? '' : 'none';
-        $('print-filename').value = filename;
-        $('print-filesize').value = util.comma(info.bytes);
-        $('print-length').value = Math.round(info.distance);
-        if (set.controller.devel) {
-            $('code-preview-textarea').style.height = "30em";
+    function getCostPerKg(set) {
+        // Support per-gram or per-kg from process/device/global; prefer per-gram if provided
+        const pg = (
+            set?.process?.matPricePerGram ||
+            set?.device?.extruders?.[0]?.matPricePerGram ||
+            globalThis.KIRI_PRICE_PER_GRAM
+        );
+        if (typeof pg === 'number' && !Number.isNaN(pg)) {
+            return pg * 1000; // convert to per-kg
         }
+        // Fallback to per-kg values
+        return (
+            set?.process?.matPriceKG ||
+            set?.device?.extruders?.[0]?.matPriceKG ||
+            globalThis.KIRI_PRICE_PER_KG ||
+            20 // default cost per kg in currency units
+        );
+    }
+
+    function calcPrice() {
+        try {
+            if (typeof info.weight !== 'number') {
+                // ensure weight is computed first
+                calcWeight();
+            }
+            const set = api.conf.get();
+            const costPerKg = getCostPerKg(set);
+            const price = ((info.weight || 0) / 1000) * costPerKg; // weight is grams
+            info.price = Math.round(price * 100) / 100; // 2 decimals
+            const out = $('print-price');
+            if (out) out.value = info.price.toFixed(2);
+        } catch (e) { /* ignore */ }
+    }
+
+    api.modal.show('xany');
+        const set = api.conf.get();
+        const fdm = MODE === MODES.FDM;
+
+        // show current machine name in dialog
+        const devName = set?.device?.deviceName || api.device.get();
+        const devOut = $('print-device');
+        if (devOut) devOut.value = devName || '';
+
+        // Only interact with elements that exist in the simplified dialog
+        const filSec = $('print-filament');
+        if (filSec) filSec.style.display = fdm ? '' : 'none';
+
+        const lenEl = $('print-length');
+        if (lenEl) lenEl.value = Math.round(info.distance);
+
         calcTime();
         if (fdm) {
             calcWeight();
+            calcPrice();
         }
 
         // persist fields when changed
@@ -518,10 +550,8 @@ function exportGCodeDialog(gcode, sections, info, names) {
             gen3mf(zip => api.util.download(zip, `${$('print-filename').value}.3mf`));
         };
 
-        // present bambu print options when selected device is bambu
-        if (api.bambu) {
-            api.bambu.prep_export(gen3mf, gcode, info, settings);
-        }
+        // All advanced export options (preview, downloads, OctoPrint, Grid, ZIP/3MF, Bambu)
+        // are hidden/removed in the current HTML and intentionally not wired here.
 
         // let wids = api.widgets.all();
         // let bnds = settings.bounds;
