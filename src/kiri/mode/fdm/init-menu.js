@@ -1,6 +1,7 @@
 /** Copyright Stewart Allen <sa@grid.space> -- All Rights Reserved */
 
 import { api } from '../../core/api.js';
+import { isSimplePresetMode } from './presets.js';
 
 let LANG = api.language.current;
 let { FDM } = api.const.MODES,
@@ -62,6 +63,10 @@ function isNotBelt() {
 }
 
 export function menu() {
+    // Skip building UI controls if in simple preset mode
+    if (isSimplePresetMode()) {
+        return {};
+    }
 
     return {
 
