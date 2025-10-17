@@ -32,14 +32,23 @@
     <script src="../lib/ext/tween.js"></script>
     <script src="../font/js/all.min.js" crossorigin="anonymous" defer></script>
     <script src="../lib/main/kiri.js" type="module"></script>
+    <!-- Cloudflare D1 Database Client -->
+    <script src="d1-client.js"></script>
     <!-- Techno Slicer Custom Scripts -->
     <script src="techno_slicer_scripts.js" defer></script>
+    <!-- Debug Script -->
+    
 </head>
 
 <body class="dark">
     <div id="app" class="f-col">
         <!-- hide page contents and provide loading message during initialization -->
         <div id="curtain" class="j-center a-center"><img id="loading">Techno Slicer is Loading</div>
+        
+        <!-- System status indicator -->
+        <div id="system-status-indicator" style="position: fixed; top: 10px; right: 10px; background: rgba(255, 193, 7, 0.95); color: white; padding: 10px 15px; border-radius: 6px; font-size: 13px; font-weight: bold; z-index: 10000; max-width: 300px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.2);">
+            <div id="system-status">🔄 Initializing Kiri components...</div>
+        </div>
 
         <!-- when running iframed, provide a separator between the menu bar and enclosing page -->
         <div id="top-sep"></div>
@@ -49,7 +58,7 @@
             <div class="f-row top-menu">
                 <span id="view-arrange">
                     <span><i class="fas fa-shapes"></i></span>
-                    <label lk="arrange">arrange</label>
+                    <label lk="arrange">Prepare</label>
                 </span>
                 <span id="act-slice">
                     <span><i class="fas fa-bars"></i></span>
@@ -64,12 +73,8 @@
                     <label id="label-animate" title="render routing on a mesh" lk="animate">animate</label>
                 </span>
                 <span id="act-export">
-                    <span><i class="fas fa-file-download"></i></span>
-                    <label id="label-export" title="generate gcode" lk="export">export</label>
-                </span>
-                <span id="act-order">
                     <span><i class="fas fa-shopping-cart"></i></span>
-                    <label id="label-order" title="place order for printing" lk="order">order</label>
+                    <label id="label-export" title="place order for printing" lk="order">order</label>
                 </span>
             </div>
             <div class="grow"></div>
@@ -361,8 +366,8 @@
                 <!-- <div class="line-sep2"></div> -->
                 <!-- <div id="slide-show"><span><i class="fa-solid fa-arrow-right"></i></span></div> -->
                 <!-- <div class="f-col grow settings"> -->
-                    <!-- FDM -->
-                    <!-- <div id="fdm-layers" class="set2-group mode-fdm"></div>
+                <!-- FDM -->
+                <!-- <div id="fdm-layers" class="set2-group mode-fdm"></div>
                     <div id="fdm-walls" class="set2-group mode-fdm"></div>
                     <div id="fdm-solid" class="set2-group mode-fdm"></div>
                     <div id="fdm-fill" class="set2-group mode-fdm"></div>
@@ -372,21 +377,21 @@
                     <div id="fdm-support" class="set2-group mode-fdm"></div>
                     <div id="fdm-output" class="set2-group mode-fdm"></div>
                     <div id="fdm-expert" class="set2-group mode-fdm"></div> -->
-                    <!-- CAM -->
-                    <!-- <div id="cam-tabs" class="set2-group mode-cam"></div>
+                <!-- CAM -->
+                <!-- <div id="cam-tabs" class="set2-group mode-cam"></div>
                     <div id="cam-stock" class="set2-group mode-cam"></div>
                     <div id="cam-limits" class="set2-group mode-cam"></div>
                     <div id="cam-output" class="set2-group mode-cam"></div>
                     <div id="cam-origin" class="set2-group mode-cam"></div>
                     <div id="cam-expert" class="set2-group mode-cam"></div> -->
-                    <!-- LASER / 2D Cut Tools -->
-                    <!-- <div id="lzr-slice" class="set2-group mode-laser"></div>
+                <!-- LASER / 2D Cut Tools -->
+                <!-- <div id="lzr-slice" class="set2-group mode-laser"></div>
                     <div id="lzr-surface" class="set2-group mode-laser"></div>
                     <div id="lzr-knife" class="set2-group mode-laser"></div>
                     <div id="lzr-layout" class="set2-group mode-laser"></div>
                     <div id="lzr-output" class="set2-group mode-laser"></div> -->
-                    <!-- SLA -->
-                    <!-- <div id="sla-slice" class="set2-group mode-sla"></div>
+                <!-- SLA -->
+                <!-- <div id="sla-slice" class="set2-group mode-sla"></div>
                     <div id="sla-layers" class="set2-group mode-sla"></div>
                     <div id="sla-base" class="set2-group mode-sla"></div>
                     <div id="sla-fill" class="set2-group mode-sla"></div>
@@ -631,23 +636,29 @@
                                 <div class="set-header f-col" lk="td_shft">shaft</div>
                                 <div class="f-row var-row"
                                     title="shaft diameter in inches&#010;unless metric is checked&#010;then in millimeters">
-                                    <label>diameter</label><input id="tool-sdiam"></input></div>
+                                    <label>diameter</label><input id="tool-sdiam"></input>
+                                </div>
                                 <div class="f-row var-row"
                                     title="shaft length in inches&#010;unless metric is checked&#010;then in millimeters">
-                                    <label>length</label><input id="tool-slen"></input></div>
+                                    <label>length</label><input id="tool-slen"></input>
+                                </div>
                                 <div class="set-header f-col" lk="td_flut">flute</div>
                                 <div class="f-row var-row"
                                     title="flute diameter in inches&#010;unless metric is checked&#010;then in millimeters">
-                                    <label>diameter</label><input id="tool-fdiam"></input></div>
+                                    <label>diameter</label><input id="tool-fdiam"></input>
+                                </div>
                                 <div class="f-row var-row"
                                     title="flute length in inches&#010;unless metric is checked&#010;then in millimeters">
-                                    <label>length</label><input id="tool-flen"></input></div>
+                                    <label>length</label><input id="tool-flen"></input>
+                                </div>
                                 <div class="set-header f-col" ln="td_tapr">taper</div>
                                 <div class="f-row var-row" title="taper angle is measured from the center of the tool">
-                                    <label>angle</label><input id="tool-tangle" size=7></input></div>
+                                    <label>angle</label><input id="tool-tangle" size=7></input>
+                                </div>
                                 <div class="f-row var-row"
                                     title="tip width in inches&#010;unless metric is checked&#010;then in millimeters">
-                                    <label>tip</label><input id="tool-ttip"></input></div>
+                                    <label>tip</label><input id="tool-ttip"></input>
+                                </div>
                             </div>
                             <div id="tool-view" class="f-col t-33 t-body"></div>
                         </div>
@@ -686,24 +697,24 @@
 
                 <!-- grid local list -->
                 <div id="mod-local" class="mdialog f-col"></div>
-                <!-- export dialogs -->
+                <!-- order dialogs -->
                 <div id="mod-x-any" class="mod-print mdialog f-col">
                     <div class="f-row gap4">
                         <div class="f-col grow">
-                            <!-- <div class="header"><label>job</label></div> -->
-                            <!-- <div id="print-info" class="f-col box"> -->
-                                <!-- <div><label>file name</label><input id="print-filename" size="20" spellcheck="false" />
+                            <!-- <div class="header"><label>order info</label></div> -->
+                            <!-- <div id="order-info" class="f-col box"> -->
+                            <!-- <div><label>file name</label><input id="order-filename" size="20" spellcheck="false" />
                                 </div> -->
-                                <!-- <div><label>file size (bytes)</label><input id="print-filesize" size="12"
+                            <!-- <div><label>file size (bytes)</label><input id="order-filesize" size="12"
                                         disabled="true" /></div> -->
                             <!-- </div> -->
                         </div>
                         <div id="print-filament" class="f-col">
-                            <!-- <div class="header"><label>material</label></div> -->
+                            <div class="header"><label>order details</label></div>
                             <div class="f-col box">
-                <div><label>machine</label><input id="print-device" size="16" disabled="true" /></div>
+                                <div><label>machine</label><input id="print-device" size="16" disabled="true" /></div>
                                 <div><label>time estimate (h:m:s)</label><input id="output-time" size="12"
-                                            disabled="true" /></div>
+                                        disabled="true" /></div>
                                 <!-- <div><label>filament density (g/cm^3)</label><input id="print-density" size="12"
                                         value="1.25" /></div> -->
                                 <div><label>filament used (mm)</label><input id="print-length" size="12"
@@ -715,7 +726,72 @@
                             </div>
                         </div>
                     </div>
-                    <div class="header"><label>order</label></div>
+                    <!-- Hidden elements required by Kiri export system -->
+                    <div style="display: none; position: absolute; left: -9999px;">
+                        <!-- Export system form elements -->
+                        <input id="print-density" value="1.25" />
+                        <input id="print-offset" />
+                        <input id="print-belt" />
+                        <input id="print-origin" />
+                        <input id="print-zoff" />
+                        <input id="print-speed" />
+                        <input id="print-temp" />
+                        <input id="print-bed-temp" />
+                        <input id="print-fan-speed" />
+                        <input id="print-retract" />
+                        <input id="print-coast" />
+                        <textarea id="print-gcode-head"></textarea>
+                        <textarea id="print-gcode-foot"></textarea>
+                        
+                        <!-- Critical range elements that updateRanges expects -->
+                        <div id="fdm-layer-range"><span id="fdm-layer-span"></span></div>
+                        <div id="layer-range"><span id="layer-span"></span></div>
+                        
+                        <!-- Additional FDM process elements -->
+                        <input id="fdm-layer-height" />
+                        <input id="fdm-line-width" />
+                        <input id="fdm-nozzle-temp" />
+                        <input id="fdm-bed-temp" />
+                        <input id="fdm-print-speed" />
+                        <input id="fdm-move-speed" />
+                        <select id="fdm-infill-type">
+                            <option value="hex">hex</option>
+                        </select>
+                        <select id="fdm-fill-type">
+                            <option value="lines">lines</option>
+                        </select>
+                        
+                        <!-- Support elements -->
+                        <input id="fdm-support-enable" type="checkbox" />
+                        <input id="fdm-support-density" />
+                        <input id="fdm-support-size" />
+                        <input id="fdm-support-offset" />
+                        <input id="fdm-support-gap" />
+                        <input id="fdm-support-area" />
+                        <input id="fdm-support-extra" />
+                        <input id="fdm-support-angle" />
+                        
+                        <!-- Device configuration elements -->
+                        <input id="device-name" />
+                        <select id="device-filament">
+                            <option value="PLA">PLA</option>
+                        </select>
+                        <input id="device-nozzle" />
+                        <input id="device-bed-belt" type="checkbox" />
+                        <input id="device-bed-round" type="checkbox" />
+                        <input id="device-origin-center" type="checkbox" />
+                        <input id="device-bed-width" />
+                        <input id="device-bed-depth" />
+                        <input id="device-max-height" />
+                    </div>
+                    
+                    <!-- Place Order Section -->
+                    <div class="header"><label>place order</label></div>
+                    <div class="f-row box">
+                        <button id="place-order-btn" class="grow" style="background: #4CAF50; color: white;">
+                            <i class="fas fa-shopping-cart"></i> Place Order
+                        </button>
+                    </div>
                     <!-- <div id="code-preview-head" class="header"><label>gcode preview</label></div>
                     <div id="code-preview" class="f-col box">
                         <div><textarea id="code-preview-textarea"></textarea></div>
@@ -780,6 +856,7 @@
                         </div>
                     </div> -->
                 </div>
+
                 <div id="mod-x-sla" class="mod-print mdialog f-col">
                     <div class="header"><label>export</label></div>
                     <div id="print-info" class="f-col box">
@@ -808,100 +885,48 @@
                         <button id="print-lg" class="grow">gcode</button>
                     </div>
                 </div>
-                
-                <!-- order dialog -->
-                <div id="mod-order" class="mod-print mdialog f-col">
-                    <div class="f-row gap4">
-                        <div class="f-col grow">
-                            <div class="header"><label>order details</label></div>
-                            <div class="f-col box">
-                                <div><label>file name</label><input id="order-filename" size="20" disabled="true" /></div>
-                                <div><label>machine</label><input id="order-device" size="16" disabled="true" /></div>
-                                <div><label>time estimate (h:m:s)</label><input id="order-time" size="12" disabled="true" /></div>
-                                <div><label>filament used (mm)</label><input id="order-length" size="12" disabled="true" /></div>
-                                <div><label>printed weight (g)</label><input id="order-weight" size="12" disabled="true" /></div>
-                                <div><label>price estimate (৳)</label><input id="order-price" size="12" disabled="true" /></div>
-                            </div>
+
+
+                <!-- Order Details Modal -->
+                <div id="mod-order-details" class="mdialog f-col" style="display: none; max-width: 500px;">
+                    <div class="header"><label>Order Details</label></div>
+                    <div class="f-col box" style="gap: 15px; padding: 20px;">
+                        <div class="f-col" style="gap: 5px;">
+                            <label style="font-weight: bold; color: #fff;">Customer Name *</label>
+                            <input id="order-customer-name" type="text" placeholder="Enter your full name" 
+                                   style="padding: 8px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; text-align: left;" required />
                         </div>
-                        <div class="f-col">
-                            <div class="header"><label>customer info</label></div>
-                            <div class="f-col box">
-                                <div><label>name *</label><input id="customer-name" size="20" placeholder="Your full name" required /></div>
-                                <div><label>phone *</label><input id="customer-phone" size="15" placeholder="+880xxxxxxxxx" required /></div>
-                                <div><label>email</label><input id="customer-email" size="20" placeholder="your@email.com" /></div>
-                                <div><label>address</label><textarea id="customer-address" rows="3" cols="25" placeholder="Delivery address"></textarea></div>
-                                <div><label>notes</label><textarea id="customer-notes" rows="2" cols="25" placeholder="Special requirements"></textarea></div>
-                            </div>
+                        <div class="f-col" style="gap: 5px;">
+                            <label style="font-weight: bold; color: #fff;">Email Address *</label>
+                            <input id="order-customer-email" type="email" placeholder="your.email@example.com" 
+                                   style="padding: 8px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; text-align: left;" required />
                         </div>
-                    </div>
-                    <div class="header"><label>order options</label></div>
-                    <div class="f-col box">
-                        <div class="f-row gap4">
-                            <div><label>filament color</label>
-                                <select id="filament-color">
-                                    <option value="white">White</option>
-                                    <option value="black">Black</option>
-                                    <option value="red">Red</option>
-                                    <option value="blue">Blue</option>
-                                    <option value="green">Green</option>
-                                    <option value="yellow">Yellow</option>
-                                    <option value="orange">Orange</option>
-                                    <option value="purple">Purple</option>
-                                    <option value="gray">Gray</option>
-                                </select>
-                            </div>
-                            <div><label>delivery</label>
-                                <select id="delivery-option">
-                                    <option value="pickup">Pickup</option>
-                                    <option value="delivery">Home Delivery (+৳50)</option>
-                                    <option value="express">Express Delivery (+৳100)</option>
-                                </select>
-                            </div>
+                        <div class="f-col" style="gap: 5px;">
+                            <label style="font-weight: bold; color: #fff;">Phone Number *</label>
+                            <input id="order-customer-phone" type="tel" placeholder="+1 (555) 123-4567" 
+                                   style="padding: 8px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; text-align: left;" required />
                         </div>
-                        <div class="f-row gap4" style="margin-top: 10px;">
-                            <div><label>payment method</label>
-                                <select id="payment-method">
-                                    <option value="cash">Cash on Delivery</option>
-                                    <option value="bkash">bKash</option>
-                                    <option value="nagad">Nagad</option>
-                                    <option value="rocket">Rocket</option>
-                                    <option value="bank">Bank Transfer</option>
-                                </select>
-                            </div>
-                            <div><label>urgency</label>
-                                <select id="urgency-level">
-                                    <option value="normal">Normal (3-5 days)</option>
-                                    <option value="urgent">Urgent (1-2 days) (+৳100)</option>
-                                    <option value="express">Same Day (+৳200)</option>
-                                </select>
-                            </div>
+                        <div class="f-col" style="gap: 5px;">
+                            <label style="font-weight: bold; color: #fff;">Shipping Address</label>
+                            <textarea id="order-customer-address" placeholder="Street, City, State, ZIP Code, Country" 
+                                      rows="3" style="padding: 8px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; resize: vertical; text-align: left;"></textarea>
                         </div>
-                    </div>
-                    <div class="header"><label>order summary</label></div>
-                    <div class="f-col box">
-                        <div class="f-row">
-                            <label class="grow">Print Cost:</label>
-                            <span id="summary-print-cost">৳0</span>
+                        <div class="f-col" style="gap: 5px;">
+                            <label style="font-weight: bold; color: #fff;">Additional Notes</label>
+                            <textarea id="order-customer-notes" placeholder="Special instructions, color preferences, etc." 
+                                      rows="2" style="padding: 8px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; resize: vertical; text-align: left;"></textarea>
                         </div>
-                        <div class="f-row">
-                            <label class="grow">Delivery Cost:</label>
-                            <span id="summary-delivery-cost">৳0</span>
+                        <div class="f-row" style="gap: 10px; margin-top: 10px;">
+                            <button id="order-submit-btn" class="grow" style="background: #4CAF50; color: white; padding: 12px; font-weight: bold; border-radius: 4px;">
+                                <i class="fas fa-check"></i> Submit Order
+                            </button>
+                            <button id="order-cancel-btn" class="grow" style="background: #f44336; color: white; padding: 12px; font-weight: bold; border-radius: 4px;">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
                         </div>
-                        <div class="f-row">
-                            <label class="grow">Urgency Cost:</label>
-                            <span id="summary-urgency-cost">৳0</span>
+                        <div style="font-size: 12px; color: #888; margin-top: 5px;">
+                            * Required fields
                         </div>
-                        <hr>
-                        <div class="f-row" style="font-weight: bold; font-size: 1.1em;">
-                            <label class="grow">Total Cost:</label>
-                            <span id="summary-total-cost">৳0</span>
-                        </div>
-                    </div>
-                    <div class="header"><label>actions</label></div>
-                    <div class="f-row box gap4">
-                        <button id="order-preview" class="grow" style="background: #6c757d; color: white;">Preview Order</button>
-                        <button id="order-submit" class="grow" style="background: #28a745; color: white; font-weight: bold;">Submit Order</button>
-                        <button id="order-cancel" class="grow" style="background: #dc3545; color: white;">Cancel</button>
                     </div>
                 </div>
 
@@ -910,6 +935,8 @@
                 <div class="mod-end"></div>
             </div>
         </div>
+
+
 
         <!-- prompts and other modals needed in electron -->
         <dialog id="dialog"></dialog>

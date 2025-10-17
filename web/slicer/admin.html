@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .login-box h1 {
+            margin-bottom: 30px;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .dashboard {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dashboard.show {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .control-group input,
+        .control-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .control-btn {
+            padding: 8px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            background: #1976D2;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .orders-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f5f5f5;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            font-size: 14px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-pending { background: #fff3e0; color: #e65100; }
+        .status-processing { background: #e3f2fd; color: #1565c0; }
+        .status-completed { background: #e8f5e9; color: #2e7d32; }
+        .status-shipped { background: #e1f5fe; color: #01579b; }
+        .status-delivered { background: #c8e6c9; color: #1b5e20; }
+        .status-failed { background: #ffebee; color: #c62828; }
+        .status-cancelled { background: #f5f5f5; color: #424242; }
+
+        .files-list {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .file-link {
+            color: #2196F3;
+            text-decoration: none;
+            display: block;
+            margin: 2px 0;
+        }
+
+        .file-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-download {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+        }
+
+        .btn-status {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-status:hover {
+            background: #1976D2;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+
+        .modal-btn-confirm {
+            background: #f44336;
+            color: white;
+        }
+
+        .status-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .pagination-btn {
+            padding: 8px 16px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #1976D2;
+        }
+
+        .pagination-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .page-number {
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h1>🔒 Admin Login</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="secretKey">Secret Key</label>
+                    <input type="password" id="secretKey" placeholder="Enter admin secret key" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <div class="error-message" id="loginError">Invalid secret key</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-header">
+            <h1>📦 Orders Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <div class="value" id="statCompleted">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Processing</h3>
+                <div class="value" id="statProcessing">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending</h3>
+                <div class="value" id="statPending">0</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="controls-row">
+                <div class="control-group">
+                    <label for="searchEmail">Search by Email</label>
+                    <input type="email" id="searchEmail" placeholder="customer@example.com">
+                </div>
+                <div class="control-group">
+                    <label for="filterStatus">Filter by Status</label>
+                    <select id="filterStatus">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="failed">Failed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy">
+                        <option value="date_desc">Date (Newest First)</option>
+                        <option value="date_asc">Date (Oldest First)</option>
+                        <option value="status">Status</option>
+                        <option value="customer">Customer Name</option>
+                    </select>
+                </div>
+                <button class="control-btn" onclick="applyFilters()">Apply Filters</button>
+                <button class="control-btn" onclick="refreshData()">Refresh</button>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="orders-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Device</th>
+                        <th>Files</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <tr>
+                        <td colspan="6" class="loading">Loading orders...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination">
+            <button class="pagination-btn" id="prevBtn" onclick="previousPage()">← Previous</button>
+            <span class="pagination-info">
+                Page <span class="page-number" id="currentPage">1</span> of <span id="totalPages">1</span>
+            </span>
+            <button class="pagination-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <h2>🗑️ Delete Order</h2>
+            <p>Are you sure you want to delete order <strong id="deleteOrderNumber"></strong>?</p>
+            <p style="color: #f44336; font-size: 14px; margin-top: 10px;">This action cannot be undone!</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Change Modal -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <h2>📝 Change Order Status</h2>
+            <p>Change status for order <strong id="statusOrderNumber"></strong>:</p>
+            <select class="status-select" id="statusSelect">
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeStatusModal()">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" style="background: #2196F3;" onclick="confirmStatusChange()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="d1-client.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        // Secret key (you should change this!)
+        const ADMIN_SECRET_KEY = 'execute@25';
+        
+        let allOrders = [];
+        let filteredOrders = [];
+        let currentPage = 1;
+        const ordersPerPage = 20;
+
+        // Login handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const secretKey = document.getElementById('secretKey').value;
+            
+            if (secretKey === ADMIN_SECRET_KEY) {
+                sessionStorage.setItem('admin_authenticated', 'true');
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboard').classList.add('show');
+                loadOrders();
+            } else {
+                document.getElementById('loginError').classList.add('show');
+            }
+        });
+
+        // Check if already authenticated
+        if (sessionStorage.getItem('admin_authenticated') === 'true') {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').classList.add('show');
+            
+            // Wait for D1Client to be available
+            if (window.D1Client) {
+                loadOrders();
+            } else {
+                console.log('[Admin] Waiting for D1Client to load...');
+                setTimeout(() => loadOrders(), 500);
+            }
+        }
+
+        // Logout
+        function logout() {
+            sessionStorage.removeItem('admin_authenticated');
+            location.reload();
+        }
+
+        // Load orders from D1
+        async function loadOrders() {
+            try {
+                // Ensure D1 client is initialized
+                if (!window.D1Client) {
+                    throw new Error('D1 Client not loaded');
+                }
+                
+                // Initialize if not already done
+                if (!window.D1Client.initialized || !window.D1Client.apiEndpoint) {
+                    console.log('[Admin] Initializing D1 Client...');
+                    await window.D1Client.initialize();
+                }
+                
+                console.log('[Admin] Loading orders from:', window.D1Client.apiEndpoint);
+                const result = await window.D1Client.getRecentOrders(1000);
+                allOrders = result.data || [];
+                filteredOrders = [...allOrders];
+                updateStats();
+                renderOrders();
+                console.log('[Admin] Loaded', allOrders.length, 'orders');
+            } catch (error) {
+                console.error('Failed to load orders:', error);
+                document.getElementById('ordersTableBody').innerHTML = `
+                    <tr><td colspan="6" class="no-data">Failed to load orders: ${error.message}</td></tr>
+                `;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const stats = {
+                total: filteredOrders.length,
+                completed: filteredOrders.filter(o => o.status === 'completed').length,
+                processing: filteredOrders.filter(o => o.status === 'processing').length,
+                pending: filteredOrders.filter(o => o.status === 'pending').length
+            };
+
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statCompleted').textContent = stats.completed;
+            document.getElementById('statProcessing').textContent = stats.processing;
+            document.getElementById('statPending').textContent = stats.pending;
+        }
+
+        // Render orders table
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTableBody');
+            
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No orders found</td></tr>';
+                updatePaginationControls();
+                return;
+            }
+
+            // Calculate pagination
+            const totalPages = Math.ceil(filteredOrders.length / ordersPerPage);
+            const startIndex = (currentPage - 1) * ordersPerPage;
+            const endIndex = startIndex + ordersPerPage;
+            const ordersToShow = filteredOrders.slice(startIndex, endIndex);
+
+            tbody.innerHTML = ordersToShow.map(order => {
+                const files = JSON.parse(order.r2_files || '[]');
+                const filesHtml = files.length > 0 
+                    ? `<span class="files-list">${files.length} file(s)</span>`
+                    : '<span class="files-list">No files</span>';
+
+                return `
+                    <tr>
+                        <td><strong>${order.order_number}</strong></td>
+                        <td>
+                            <div><strong>${order.customer_name}</strong></div>
+                            <div style="font-size:12px;color:#666;">${order.customer_email}</div>
+                            ${order.customer_phone ? `<div style="font-size:12px;color:#666;">${order.customer_phone}</div>` : ''}
+                        </td>
+                        <td>${order.device_name || 'N/A'}</td>
+                        <td class="files-list">${filesHtml}</td>
+                        <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                        <td>${new Date(order.created_at).toLocaleString()}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${files.length > 0 ? `<button class="action-btn btn-download" onclick="downloadOrderFiles('${order.order_number}')">📥 Download</button>` : ''}
+                                <button class="action-btn btn-status" onclick="openStatusModal('${order.order_number}', '${order.status}')">📝 Status</button>
+                                <button class="action-btn btn-delete" onclick="openDeleteModal('${order.order_number}')">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updatePaginationControls();
+        }
+
+        // Update pagination controls
+        function updatePaginationControls() {
+            const totalPages = Math.ceil(filteredOrders.length / ordersPerPage);
+            
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+            
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages || totalPages === 0;
+        }
+
+        // Pagination functions
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderOrders();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(filteredOrders.length / ordersPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderOrders();
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const searchEmail = document.getElementById('searchEmail').value.toLowerCase();
+            const filterStatus = document.getElementById('filterStatus').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Filter
+            filteredOrders = allOrders.filter(order => {
+                const emailMatch = !searchEmail || order.customer_email.toLowerCase().includes(searchEmail);
+                const statusMatch = !filterStatus || order.status === filterStatus;
+                return emailMatch && statusMatch;
+            });
+
+            // Sort
+            filteredOrders.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date_desc':
+                        return new Date(b.created_at) - new Date(a.created_at);
+                    case 'date_asc':
+                        return new Date(a.created_at) - new Date(b.created_at);
+                    case 'status':
+                        return a.status.localeCompare(b.status);
+                    case 'customer':
+                        return a.customer_name.localeCompare(b.customer_name);
+                    default:
+                        return 0;
+                }
+            });
+
+            // Reset to first page when filters change
+            currentPage = 1;
+            
+            updateStats();
+            renderOrders();
+        }
+
+        // Refresh data
+        function refreshData() {
+            loadOrders();
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshData, 30000);
+
+        // === Delete Order Functions ===
+        let orderToDelete = null;
+
+        function openDeleteModal(orderNumber) {
+            orderToDelete = orderNumber;
+            document.getElementById('deleteOrderNumber').textContent = orderNumber;
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            orderToDelete = null;
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        async function confirmDelete() {
+            if (!orderToDelete) return;
+
+            try {
+                const response = await fetch(`/api/d1/order?id=${orderToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    console.log('Order deleted successfully:', orderToDelete);
+                    closeDeleteModal();
+                    // Refresh orders list
+                    await loadOrders();
+                    alert(`Order ${orderToDelete} deleted successfully!`);
+                } else {
+                    throw new Error(result.message || 'Failed to delete order');
+                }
+            } catch (error) {
+                console.error('Failed to delete order:', error);
+                alert(`Failed to delete order: ${error.message}`);
+            }
+        }
+
+        // === Status Change Functions ===
+        let orderToChangeStatus = null;
+
+        function openStatusModal(orderNumber, currentStatus) {
+            orderToChangeStatus = orderNumber;
+            document.getElementById('statusOrderNumber').textContent = orderNumber;
+            document.getElementById('statusSelect').value = currentStatus;
+            document.getElementById('statusModal').classList.add('show');
+        }
+
+        function closeStatusModal() {
+            orderToChangeStatus = null;
+            document.getElementById('statusModal').classList.remove('show');
+        }
+
+        async function confirmStatusChange() {
+            if (!orderToChangeStatus) return;
+
+            const newStatus = document.getElementById('statusSelect').value;
+            const orderNumber = orderToChangeStatus; // Save before closing modal
+
+            try {
+                const response = await fetch(`/api/d1/order?id=${orderNumber}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    console.log('Order status updated:', orderNumber, '->', newStatus);
+                    closeStatusModal();
+                    // Refresh orders list
+                    await loadOrders();
+                    alert(`Order ${orderNumber} status updated to: ${newStatus}`);
+                } else {
+                    throw new Error(result.message || 'Failed to update status');
+                }
+            } catch (error) {
+                console.error('Failed to update status:', error);
+                alert(`Failed to update status: ${error.message}`);
+            }
+        }
+
+        // === Download Files as ZIP ===
+        async function downloadOrderFiles(orderNumber) {
+            try {
+                console.log('Downloading files for order:', orderNumber);
+
+                // Find the order
+                const order = allOrders.find(o => o.order_number === orderNumber);
+                if (!order || !order.r2_files) {
+                    throw new Error('Order not found or has no files');
+                }
+
+                const files = JSON.parse(order.r2_files);
+                if (files.length === 0) {
+                    throw new Error('No files to download');
+                }
+
+                // Show loading indicator
+                const statusMsg = document.createElement('div');
+                statusMsg.style.cssText = 'position:fixed;top:20px;right:20px;background:#2196F3;color:white;padding:15px 20px;border-radius:8px;z-index:9999;';
+                statusMsg.textContent = `Preparing ${files.length} file(s)...`;
+                document.body.appendChild(statusMsg);
+
+                // Create ZIP using JSZip
+                const zip = new JSZip();
+
+                // Download each file and add to ZIP
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    statusMsg.textContent = `Downloading ${i + 1}/${files.length}: ${file.name}`;
+
+                    try {
+                        // Use proxy endpoint to avoid CORS/auth issues
+                        const response = await fetch(`/api/r2/download?key=${encodeURIComponent(file.key)}`);
+                        
+                        if (!response.ok) {
+                            console.warn(`Failed to download ${file.name}:`, response.statusText);
+                            continue;
+                        }
+
+                        const blob = await response.blob();
+                        zip.file(file.name, blob);
+                    } catch (err) {
+                        console.error(`Error downloading ${file.name}:`, err);
+                    }
+                }
+
+                statusMsg.textContent = 'Creating ZIP file...';
+
+                // Generate ZIP
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+
+                // Download ZIP
+                const downloadUrl = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `${orderNumber}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(downloadUrl);
+
+                statusMsg.textContent = '✅ Download complete!';
+                setTimeout(() => document.body.removeChild(statusMsg), 2000);
+
+            } catch (error) {
+                console.error('Failed to download files:', error);
+                alert(`Failed to download files: ${error.message}`);
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeDeleteModal();
+                closeStatusModal();
+            }
+        };
+    </script>
+</body>
+</html>

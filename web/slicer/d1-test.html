@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>D1 Client Test</title>
+</head>
+<body>
+    <h1>D1 Client Test</h1>
+    <div id="status">Loading...</div>
+    <div id="results"></div>
+
+    <script src="d1-client.js"></script>
+    <script>
+        async function test() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                // Log initial state
+                console.log('D1Client exists:', !!window.D1Client);
+                console.log('D1Client.apiEndpoint:', window.D1Client.apiEndpoint);
+                console.log('D1Client.initialized:', window.D1Client.initialized);
+                
+                // Initialize if needed
+                if (!window.D1Client.initialized || !window.D1Client.apiEndpoint) {
+                    console.log('Initializing D1Client...');
+                    await window.D1Client.initialize();
+                }
+                
+                console.log('After init - apiEndpoint:', window.D1Client.apiEndpoint);
+                
+                // Test health
+                const healthy = await window.D1Client.checkHealth();
+                console.log('Health check:', healthy);
+                
+                // Get orders
+                const result = await window.D1Client.getRecentOrders(5);
+                console.log('Orders result:', result);
+                
+                statusDiv.innerHTML = '<strong style="color:green;">✅ SUCCESS!</strong>';
+                resultsDiv.innerHTML = `
+                    <h3>Results:</h3>
+                    <p>Health: ${healthy ? '✅ Healthy' : '❌ Unhealthy'}</p>
+                    <p>Orders found: ${result.data?.length || 0}</p>
+                    <p>Endpoint used: ${window.D1Client.apiEndpoint}</p>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('Test failed:', error);
+                statusDiv.innerHTML = '<strong style="color:red;">❌ FAILED</strong>';
+                resultsDiv.innerHTML = `<pre style="color:red;">${error.message}\n${error.stack}</pre>`;
+            }
+        }
+        
+        // Run test when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', test);
+        } else {
+            test();
+        }
+    </script>
+</body>
+</html>

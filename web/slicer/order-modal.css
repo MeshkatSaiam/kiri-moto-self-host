@@ -1,0 +1,414 @@
+/* Order Modal Styles - Updated for Kiri Modal Integration */
+
+/* Modal Overlay - Hidden by default, shown when triggered by JS */
+#order-modal-overlay {
+    display: none !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    backdrop-filter: blur(2px);
+}
+
+/* Show modal when display is explicitly set to block */
+#order-modal-overlay[style*="display: block"] {
+    display: block !important;
+}
+
+/* Modal Container - Styled to work with Kiri modal system */
+#order-modal {
+    position: relative;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 900px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: 5% auto;
+}
+
+/* Dark mode support */
+.dark #order-modal {
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid #444;
+}
+
+/* Specific styles for our simplified modal structure */
+#order-modal .header {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    border-left: 4px solid #007bff;
+}
+
+.dark #order-modal .header {
+    background: #333;
+    border-left-color: #4dabf7;
+}
+
+#order-modal .header label {
+    color: #007bff;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.dark #order-modal .header label {
+    color: #4dabf7;
+}
+
+#order-modal .box {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+.dark #order-modal .box {
+    background: #333;
+    border-color: #555;
+}
+
+#order-modal input,
+#order-modal select,
+#order-modal textarea {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 6px 10px;
+    color: black;
+    font-size: 14px;
+}
+
+.dark #order-modal input,
+.dark #order-modal select,
+.dark #order-modal textarea {
+    background: #444;
+    border-color: #555;
+    color: white;
+}
+
+#order-modal input:focus,
+#order-modal select:focus,
+#order-modal textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+#order-modal label {
+    font-weight: 500;
+    color: #495057;
+    margin-bottom: 5px;
+    display: inline-block;
+}
+
+.dark #order-modal label {
+    color: #ced4da;
+}
+
+/* Close button styling */
+#order-modal-close {
+    background: rgba(220, 53, 69, 0.1) !important;
+    color: #dc3545 !important;
+    border-radius: 50% !important;
+    width: 35px !important;
+    height: 35px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#order-modal-close:hover {
+    background: rgba(220, 53, 69, 0.2) !important;
+}
+
+/* Modal Header */
+#order-modal-header {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#order-modal-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 0;
+}
+
+#order-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+#order-modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Modal Body */
+#order-modal-body {
+    padding: 20px;
+    max-height: calc(90vh - 160px);
+    overflow-y: auto;
+}
+
+/* Form Sections */
+.order-section {
+    margin-bottom: 25px;
+}
+
+.order-section-header {
+    background: #f8f9fa;
+    padding: 12px 15px;
+    margin: -5px -5px 15px -5px;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+
+.dark .order-section-header {
+    background: #333;
+    border-left-color: #007bff;
+}
+
+.order-section-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    margin: 0;
+    color: #007bff;
+}
+
+.dark .order-section-title {
+    color: #4dabf7;
+}
+
+/* Form Grid */
+.order-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 768px) {
+    .order-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.order-form-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.dark .order-form-section {
+    background: #333;
+    border-color: #444;
+}
+
+/* Form Elements */
+.order-field {
+    margin-bottom: 15px;
+}
+
+.order-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.dark .order-field label {
+    color: #ced4da;
+}
+
+.order-field input,
+.order-field select,
+.order-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+
+.order-field input:focus,
+.order-field select:focus,
+.order-field textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.dark .order-field input,
+.dark .order-field select,
+.dark .order-field textarea {
+    background: #444;
+    border-color: #555;
+    color: white;
+}
+
+.dark .order-field input:focus,
+.dark .order-field select:focus,
+.dark .order-field textarea:focus {
+    border-color: #4dabf7;
+    box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.1);
+}
+
+/* Required field indicator */
+.order-field.required label::after {
+    content: " *";
+    color: #dc3545;
+}
+
+/* Order Summary */
+.order-summary {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin: 20px 0;
+}
+
+.dark .order-summary {
+    background: #333;
+    border-color: #444;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 5px 0;
+}
+
+.summary-total {
+    border-top: 2px solid #007bff;
+    padding-top: 15px;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+/* Modal Footer */
+#order-modal-footer {
+    background: #f8f9fa;
+    padding: 20px;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.dark #order-modal-footer {
+    background: #333;
+    border-color: #444;
+}
+
+/* Buttons */
+.order-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.2s;
+    min-width: 120px;
+}
+
+.order-btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.order-btn-primary:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.order-btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.order-btn-secondary:hover {
+    background: #545b62;
+}
+
+.order-btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.order-btn-success:hover {
+    background: #1e7e34;
+    transform: translateY(-1px);
+}
+
+.order-btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.order-btn-danger:hover {
+    background: #c82333;
+}
+
+/* Animation */
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Loading State */
+.order-loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.order-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #007bff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
