@@ -7,7 +7,7 @@ import { api } from '../../core/api.js';
 
 export const FDM_PRESETS = {
     "Fast Draft (0.3mm)": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.3,
         sliceShells: 2,
         sliceBottomLayers: 3,
@@ -26,7 +26,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 30
     },
     "Standard Quality (0.2mm)": {
-        deviceName: "FLSUN.QQ-S",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -45,7 +45,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 25
     },
     "High Detail (0.12mm)": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.12,
         sliceShells: 4,
         sliceBottomLayers: 5,
@@ -64,7 +64,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 20
     },
     "Extra Fine (0.08mm)": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.08,
         sliceShells: 4,
         sliceBottomLayers: 6,
@@ -83,7 +83,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 15
     },
     "Strong (100% Infill)": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -102,7 +102,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 25
     },
     "Vase Mode": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 1,
         sliceBottomLayers: 3,
@@ -119,7 +119,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 25
     },
     "TPU Flexible": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -140,7 +140,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 18
     },
     "PETG Standard": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -161,7 +161,7 @@ export const FDM_PRESETS = {
         firstLayerFillRate: 22
     },
     "ABS High Temp": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 5,
@@ -181,7 +181,7 @@ export const FDM_PRESETS = {
         firstLayerBedTemp: 110
     },
     "Support Heavy": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.2,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -203,7 +203,7 @@ export const FDM_PRESETS = {
         outputSeekrate: 100
     },
     "Miniature Detail": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.1,
         sliceShells: 3,
         sliceBottomLayers: 4,
@@ -223,7 +223,7 @@ export const FDM_PRESETS = {
         sliceDetectThin: "on"
     },
     "Prototype Fast": {
-        deviceName: "Bambu Lab A1",
+        deviceName: "Bambu.P1S",
         sliceHeight: 0.32,
         sliceShells: 2,
         sliceBottomLayers: 2,
@@ -256,9 +256,15 @@ export function applyFDMPreset(name) {
     // Select device first (global map override, preset's deviceName, global default, or fallback)
     try {
         const mapDev = (self.window && window.KIRI_PRESET_DEVICE_MAP && window.KIRI_PRESET_DEVICE_MAP[name]);
-        const dev = mapDev || over.deviceName || (self.window && window.KIRI_PRESET_DEFAULT_DEVICE) || 'Bambu A1';
+        const dev = mapDev || over.deviceName || (self.window && window.KIRI_PRESET_DEFAULT_DEVICE) || 'Bambu.P1S';
         if (dev && api?.devices?.select) {
-            api.devices.select(dev);
+            console.log('Applying FDM preset, selecting device:', dev);
+            const result = api.devices.select(dev);
+            if (!result) {
+                console.warn('Device selection failed for:', dev);
+            } else {
+                console.log('Successfully selected device:', dev);
+            }
         }
     } catch (e) {
         console.warn('device select failed (continuing)', e);
@@ -363,7 +369,7 @@ try {
             }
         } catch (e) { /* ignore */ }
         // Set a default device for presets when none specified
-        if (!window.KIRI_PRESET_DEFAULT_DEVICE) window.KIRI_PRESET_DEFAULT_DEVICE = 'Bambu A1';
+        if (!window.KIRI_PRESET_DEFAULT_DEVICE) window.KIRI_PRESET_DEFAULT_DEVICE = 'Bambu.P1S';
     }
 } catch (e) {
     // ignore

@@ -34,6 +34,8 @@
     <script src="../lib/main/kiri.js" type="module"></script>
     <!-- Cloudflare D1 Database Client -->
     <script src="d1-client.js"></script>
+    <!-- Cloudflare R2 Storage Client -->
+    <script src="r2-client.js"></script>
     <!-- Techno Slicer Custom Scripts -->
     <script src="techno_slicer_scripts.js" defer></script>
     <!-- Debug Script -->
@@ -697,8 +699,9 @@
 
                 <!-- grid local list -->
                 <div id="mod-local" class="mdialog f-col"></div>
-                <!-- order dialogs -->
-                <div id="mod-x-any" class="mod-print mdialog f-col">
+                
+                <!-- DEDICATED ORDER MODAL (separate from export) -->
+                <div id="mod-x-ord" class="mod-print mdialog f-col">
                     <div class="f-row gap4">
                         <div class="f-col grow">
                             <!-- <div class="header"><label>order info</label></div> -->
@@ -792,6 +795,11 @@
                             <i class="fas fa-shopping-cart"></i> Place Order
                         </button>
                     </div>
+                </div>
+                
+                <!-- EXPORT MODAL (used by Kiri core for file exports) -->
+                <div id="mod-x-any" class="mod-print mdialog f-col">
+                    <!-- Kiri's export.js will populate this with download options -->
                     <!-- <div id="code-preview-head" class="header"><label>gcode preview</label></div>
                     <div id="code-preview" class="f-col box">
                         <div><textarea id="code-preview-textarea"></textarea></div>

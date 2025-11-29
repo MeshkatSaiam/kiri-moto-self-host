@@ -917,6 +917,7 @@ function init_one() {
             saves:              $('mod-saves'),
             tools:              $('mod-tools'),
             xany:               $('mod-x-any'),
+            xord:               $('mod-x-ord'),
             xsla:               $('mod-x-sla'),
             xlaser:             $('mod-x-laser'),
             local:              $('mod-local'),

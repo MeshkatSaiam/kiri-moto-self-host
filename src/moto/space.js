@@ -1533,7 +1533,7 @@ let Space = {
         // setTimeout(() => {
         //     if (!SCENE.background || SCENE.background.isColor) {
         //         console.log('Trying alternative background image path...');
-        //         Space.sky.setBackgroundImage('/img/technowren_bg.png');
+        //         Space.sky.setBackgroundImage('slicer/img/technowren_bg.png');
         //     }
         // }, 1000);
 

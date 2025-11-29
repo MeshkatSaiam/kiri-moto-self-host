@@ -58,6 +58,77 @@ function debug(msg, ...args) {
 })();
 
 // ============================================================================
+// MODAL INTERCEPTOR - CRITICAL: Redirect Export Modal to Order Modal
+// ============================================================================
+
+/**
+ * This interceptor redirects Kiri's default export modal ('xany') to our custom order modal ('xord').
+ * 
+ * ROOT CAUSE ANALYSIS:
+ * - When user clicks export, it triggers: ui.func.export.onclick → api.function.export() → 
+ *   prepareExport() → exportFile() → callExport() → exportGCodeDialog()
+ * - exportGCodeDialog() has a HARDCODED call: api.modal.show('xany') at line 494 of export.js
+ * - Button-level overrides cannot prevent this hardcoded call deep in the export chain
+ * 
+ * SOLUTION:
+ * - Intercept api.modal.show() itself and redirect 'xany' → 'xord'
+ * - This ensures ALL calls to show the export modal are redirected, regardless of where they originate
+ * - The interception happens at the modal system level, making it bulletproof
+ */
+(function installModalInterceptor() {
+    function tryIntercept() {
+        // Wait for Kiri API to be fully loaded
+        if (!window.kiri || !window.kiri.api || !window.kiri.api.modal || !window.kiri.api.modal.show) {
+            return setTimeout(tryIntercept, 50);
+        }
+        
+        // Prevent double installation
+        if (window.__TECHNO_MODAL_INTERCEPTOR_INSTALLED) {
+            console.log('[techno-slicer] Modal interceptor already installed, skipping');
+            return;
+        }
+        
+        try {
+            // Save the original showModal function reference
+            const originalShowModal = window.kiri.api.modal.show;
+            
+            // Validate we got a function
+            if (typeof originalShowModal !== 'function') {
+                console.error('[techno-slicer] ❌ api.modal.show is not a function:', typeof originalShowModal);
+                return setTimeout(tryIntercept, 100);
+            }
+            
+            // Override the modal.show function
+            window.kiri.api.modal.show = function(which) {
+                // Intercept 'xany' (Kiri's default export modal) and redirect to 'xord' (our order modal)
+                if (which === 'xany') {
+                    console.log('[techno-slicer] 🔄 Intercepting export modal (xany) → redirecting to order modal (xord)');
+                    which = 'xord';
+                }
+                
+                // Call the original showModal function with the (possibly modified) parameter
+                // Using .call(this, ...) preserves the correct context
+                return originalShowModal.call(this, which);
+            };
+            
+            // Mark as installed to prevent double installation
+            window.__TECHNO_MODAL_INTERCEPTOR_INSTALLED = true;
+            
+            console.log('[techno-slicer] ✅ Modal interceptor installed successfully');
+            console.log('[techno-slicer] ℹ️  All export operations will now show the order modal instead of the default export modal');
+            
+        } catch (error) {
+            console.error('[techno-slicer] ❌ Failed to install modal interceptor:', error);
+            // Retry on error
+            setTimeout(tryIntercept, 100);
+        }
+    }
+    
+    // Start the installation process
+    tryIntercept();
+})();
+
+// ============================================================================
 // GLOBAL CONFIGURATION & INITIALIZATION
 // ============================================================================
 
@@ -296,109 +367,30 @@ function debug(msg, ...args) {
     }
 
     whenReady(
-        () => (window.kiri && window.FDM_PRESETS),
+        () => (window.kiri && window.FDM_PRESETS && kiri.api?.ui?.deviceBelt),
         install
     );
 })();
 
 
-
 // ============================================================================
-// EXPORT HOOK ENHANCEMENTS
+// EXPORT HOOK ENHANCEMENTS - DEPRECATED
 // ============================================================================
 
-(function exportHook() {
-    function debug(msg) { 
-        try { 
-            console.debug('[export-hook]', msg); 
-        } catch (e) {} 
-    }
-    
-    function ready() {
-        if (!(window.kiri && kiri.api && kiri.api.ui && kiri.api.ui.func && kiri.api.ui.func.export)) {
-            return setTimeout(ready, 120);
-        }
-        
-        const btn = kiri.api.ui.func.export; // #act-export span element
-        if (!btn) return debug('export button not found');
-        
-        // guard to avoid double wrapping
-        if (btn.__exportHookApplied) return;
-        btn.__exportHookApplied = true;
-        
-        // Add pointer cursor
-        btn.style.cursor = 'pointer';
-        
-        // Original internal activation path sometimes relies on function export() call chain
-        // We'll preserve any existing onclick while ensuring modal fallback.
-        const prior = btn.onclick;
-        btn.onclick = function (ev) {
-            try {
-                const api = kiri.api;
-                
-                // Call prior handler safely
-                if (prior) {
-                    try {
-                        prior.call(this, ev);
-                    } catch (e) {
-                        debug('Prior export handler failed:', e);
-                        // Continue with our handler
-                    }
-                }
-                
-                // Check if slicing is needed
-                const widgets = api.widgets.all();
-                const hasWidgets = widgets && widgets.length > 0;
-                const hasSlices = hasWidgets && widgets.some(w => w.slices && w.slices.length > 0);
-                
-                if (!hasSlices && hasWidgets && api.function && api.function.slice) {
-                    // Auto slice before showing export modal
-                    try {
-                        api.function.slice(() => {
-                            // After slicing completes, show the modal
-                            setTimeout(() => {
-                                try {
-                                    if (api.modal && api.modal.show) {
-                                        api.modal.show('xany');
-                                    }
-                                } catch (e) {
-                                    debug('Modal show failed after slice:', e);
-                                }
-                            }, 100);
-                        });
-                    } catch (e) {
-                        debug('Auto slice failed:', e);
-                        // Fallback: just show modal
-                        if (api.modal && api.modal.show) {
-                            api.modal.show('xany');
-                        }
-                    }
-                } else {
-                    // Either no widgets or already sliced, show modal
-                    try {
-                        if (api.modal && api.modal.show) {
-                            api.modal.show('xany');
-                        }
-                    } catch (e) {
-                        debug('Direct modal show failed:', e);
-                    }
-                }
-            } catch (err) {
-                debug('Export button click error:', err);
-                // Last resort fallback
-                try {
-                    if (kiri.api && kiri.api.modal) kiri.api.modal.show('xany');
-                } catch (e) {
-                    debug('Fallback modal failed:', e);
-                }
-            }
-        };
-        
-        debug('export hook installed');
-    }
-    
-    ready();
-})();
+/**
+ * NOTE: This export hook is now OBSOLETE and has been replaced by the modal interceptor above.
+ * 
+ * The modal interceptor is superior because:
+ * 1. It works at the modal system level, not the button level
+ * 2. It catches ALL calls to api.modal.show('xany'), regardless of origin
+ * 3. It's simpler, more reliable, and doesn't interfere with Kiri's event handling
+ * 
+ * We keep this code commented out for reference but it's no longer needed.
+ */
+
+// (function exportHook() {
+//     // Code removed - modal interceptor handles this now
+// })();
 
 // ============================================================================
 // ORDER PLACEMENT FUNCTIONALITY
